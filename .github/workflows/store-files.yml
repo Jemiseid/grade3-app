@@ -1,0 +1,42 @@
+name: Store built files once
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/store-files.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build and commit files
+        run: |
+          set -euo pipefail
+          B64=$(grep -o "printf '%s' '[A-Za-z0-9+/=]*'" .github/workflows/deploy.yml | head -1 | sed "s/printf '%s' '//; s/'$//")
+          mkdir -p .build
+          echo "$B64" | base64 -d | gunzip > .build/build.js
+          node .build/build.js
+          cp -r _site/. .
+          rm -rf _site .build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "Store complete Saad grade 3 app files in repository"
+            git push
+          fi
