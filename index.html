@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="am" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የሳዓድ ሐሰን ኢብራሂም የ3ኛ ክፍል ጥናትና ፈተና</title>
+  <meta name="description" content="ያለ ኢንተርኔት የሚሠራ የሳዓድ ሐሰን ኢብራሂም የ3ኛ ክፍል ሙሉ የጥናትና የፈተና PWA መድረክ" />
+  <meta name="theme-color" content="#0f6e62" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Persistent Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="ዋና ማውጫ">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-badge" aria-hidden="true">ሳ</div>
+          <div class="brand-text">
+            <h1 class="brand-title">ሳዓድ ሐሰን ኢብራሂም</h1>
+            <p class="brand-subtitle">የ3ኛ ክፍል ጥናትና ፈተና • ሙሉ PWA</p>
+          </div>
+        </div>
+        <button class="icon-btn sidebar-close-btn" id="sidebarCloseBtn" type="button" aria-label="ማውጫውን ዝጋ">✕</button>
+      </div>
+
+      <div class="overall-progress-card">
+        <div class="progress-label-row">
+          <span class="progress-title">ጠቅላላ እድገት</span>
+          <span class="progress-fraction" id="sidebarProgressText">0 / 63 ምዕራፎች (0%)</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sidebarProgressTrack">
+          <div class="progress-fill" id="sidebarProgressFill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" type="button" data-nav="home" id="navHomeBtn">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span>ዋና መነሻ (ሁሉም መጽሐፍት)</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="files" id="navFilesBtn">
+          <span class="nav-icon" aria-hidden="true">📂</span>
+          <span>የእኔ ፋይሎች እና ፈተና መጨመሪያ</span>
+        </button>
+
+        <div class="sidebar-section-label">ዋና የ3ኛ ክፍል መጽሐፍት (10)</div>
+        <div class="subject-accordion" id="subjectAccordion"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="install-pwa-btn hidden" id="installPwaBtn" type="button">
+          ⬇️ መተግበሪያውን ጫን (Install)
+        </button>
+        <div class="offline-pill" id="onlineStatusPill">
+          <span class="status-dot"></span>
+          <span id="onlineStatusText">ከመስመር ውጭ ዝግጁ</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile backdrop -->
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+
+    <!-- Main Area -->
+    <div class="main-wrapper">
+      <!-- Sticky Top Toolbar -->
+      <header class="top-toolbar" id="topToolbar">
+        <div class="toolbar-left">
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="ማውጫውን ክፈት">☰</button>
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="globalSearchInput"
+              class="search-input"
+              placeholder="በሁሉም መጽሐፍት ውስጥ ቃል ወይም ርዕስ ፈልግ..."
+              autocomplete="off"
+              aria-label="በሁሉም መጽሐፍት ውስጥ ፈልግ"
+            />
+            <div class="search-results hidden" id="searchResults" role="listbox"></div>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <button class="tool-btn" id="toggleAnswersBtn" type="button" title="ሁሉንም መልሶች አሳይ / ደብቅ">
+            <span aria-hidden="true">👁️</span>
+            <span class="tool-btn-label" id="toggleAnswersLabel">መልሶችን አሳይ</span>
+          </button>
+
+          <div class="font-size-group" role="group" aria-label="የፊደል መጠን">
+            <button class="font-btn" id="fontDecBtn" type="button" title="ፊደል አሳንስ">U-</button>
+            <button class="font-btn" id="fontResetBtn" type="button" title="መደበኛ መጠን">U</button>
+            <button class="font-btn" id="fontIncBtn" type="button" title="ፊደል አሳድግ">U+</button>
+          </div>
+
+          <button class="tool-btn" id="themeToggleBtn" type="button" title="ቀን / ማታ ገጽታ ቀይር">
+            <span id="themeIcon" aria-hidden="true">🌙</span>
+            <span class="tool-btn-label" id="themeLabel">ማታ</span>
+          </button>
+
+          <button class="tool-btn" id="printBtn" type="button" title="አትም ወይም እንደ PDF አስቀምጥ">
+            <span aria-hidden="true">🖨️</span>
+            <span class="tool-btn-label">አትም / PDF</span>
+          </button>
+
+          <button class="profile-chip" id="profileChipBtn" type="button" title="መግቢያ / መገለጫ ቀይር">
+            <span class="profile-avatar" id="profileAvatar">H</span>
+            <span class="profile-meta">
+              <span class="profile-name" id="profileName">Hassen</span>
+              <span class="profile-role" id="profileRole">ወላጅ / አስተዳዳሪ</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dynamic Content -->
+      <main class="content-area" id="mainContent" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Auth / Profile / Login / Signup Modal -->
+  <div class="modal-overlay hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="profileModalTitle">መግቢያ፣ ምዝገባ እና መገለጫ</h2>
+        <button class="icon-btn" type="button" id="closeProfileModalBtn" aria-label="ዝጋ">✕</button>
+      </div>
+      <div class="modal-body" id="profileModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Classic defer scripts so the app works 100% offline even on file:// without a server -->
+  <script defer src="./src/data/subjects/maths.js"></script>
+  <script defer src="./src/data/subjects/maths-ch1.js"></script>
+  <script defer src="./src/data/subjects/maths-ch2.js"></script>
+  <script defer src="./src/data/subjects/maths-ch3.js"></script>
+  <script defer src="./src/data/subjects/maths-ch4.js"></script>
+  <script defer src="./src/data/subjects/maths-ch5.js"></script>
+  <script defer src="./src/data/subjects/maths-ch6.js"></script>
+  <script defer src="./src/data/subjects/maths-ch7.js"></script>
+  <script defer src="./src/data/subjects/maths-ch8.js"></script>
+  <script defer src="./src/data/subjects/maths-ch9.js"></script>
+  <script defer src="./src/data/subjects/maths-ch10.js"></script>
+  <script defer src="./src/data/subjects/maths-ch11.js"></script>
+  <script defer src="./src/data/subjects/maths-ch12.js"></script>
+  <script defer src="./src/data/subjects/english.js"></script>
+  <script defer src="./src/data/subjects/english-u1.js"></script>
+  <script defer src="./src/data/subjects/english-u2.js"></script>
+  <script defer src="./src/data/subjects/english-u3.js"></script>
+  <script defer src="./src/data/subjects/english-u4.js"></script>
+  <script defer src="./src/data/subjects/english-u5.js"></script>
+  <script defer src="./src/data/subjects/english-u6.js"></script>
+  <script defer src="./src/data/subjects/english-u7.js"></script>
+  <script defer src="./src/data/subjects/english-u8.js"></script>
+  <script defer src="./src/data/subjects/english-u9.js"></script>
+  <script defer src="./src/data/subjects/english-u10.js"></script>
+  <script defer src="./src/data/subjects/amharic.js"></script>
+  <script defer src="./src/data/subjects/amharic-ch1.js"></script>
+  <script defer src="./src/data/subjects/amharic-ch2.js"></script>
+  <script defer src="./src/data/subjects/amharic-ch3.js"></script>
+  <script defer src="./src/data/subjects/amharic-ch4.js"></script>
+  <script defer src="./src/data/subjects/amharic-ch5.js"></script>
+  <script defer src="./src/data/subjects/amharic-ch6.js"></script>
+  <script defer src="./src/data/subjects/amharic-ch7.js"></script>
+  <script defer src="./src/data/subjects/amharic-ch8.js"></script>
+  <script defer src="./src/data/subjects/amharic-ch9.js"></script>
+  <script defer src="./src/data/subjects/amharic-ch10.js"></script>
+  <script defer src="./src/data/subjects/es.js"></script>
+  <script defer src="./src/data/subjects/es-ch1.js"></script>
+  <script defer src="./src/data/subjects/es-ch2.js"></script>
+  <script defer src="./src/data/subjects/es-ch3.js"></script>
+  <script defer src="./src/data/subjects/es-ch4.js"></script>
+  <script defer src="./src/data/subjects/es-ch5.js"></script>
+  <script defer src="./src/data/subjects/moral.js"></script>
+  <script defer src="./src/data/subjects/moral-ch1.js"></script>
+  <script defer src="./src/data/subjects/moral-ch2.js"></script>
+  <script defer src="./src/data/subjects/moral-ch3.js"></script>
+  <script defer src="./src/data/subjects/moral-ch4.js"></script>
+  <script defer src="./src/data/subjects/moral-ch5.js"></script>
+  <script defer src="./src/data/subjects/moral-ch6.js"></script>
+  <script defer src="./src/data/subjects/pva.js"></script>
+  <script defer src="./src/data/subjects/pva-ch1.js"></script>
+  <script defer src="./src/data/subjects/pva-ch2.js"></script>
+  <script defer src="./src/data/subjects/pva-ch3.js"></script>
+  <script defer src="./src/data/subjects/pva-ch4.js"></script>
+  <script defer src="./src/data/subjects/pva-ch5.js"></script>
+  <script defer src="./src/data/subjects/hpe.js"></script>
+  <script defer src="./src/data/subjects/hpe-ch1.js"></script>
+  <script defer src="./src/data/subjects/hpe-ch2.js"></script>
+  <script defer src="./src/data/subjects/hpe-ch3.js"></script>
+  <script defer src="./src/data/subjects/hpe-ch4.js"></script>
+  <script defer src="./src/data/subjects/hpe-ch5.js"></script>
+  <script defer src="./src/data/subjects/hpe-ch6.js"></script>
+  <script defer src="./src/data/subjects/ict.js"></script>
+  <script defer src="./src/data/subjects/ict-ch1.js"></script>
+  <script defer src="./src/data/subjects/ict-ch2.js"></script>
+  <script defer src="./src/data/subjects/ict-ch3.js"></script>
+  <script defer src="./src/data/subjects/ict-ch4.js"></script>
+  <script defer src="./src/data/subjects/spoken-english.js"></script>
+  <script defer src="./src/data/subjects/spoken-u1.js"></script>
+  <script defer src="./src/data/subjects/spoken-u2.js"></script>
+  <script defer src="./src/data/subjects/spoken-u3.js"></script>
+  <script defer src="./src/data/subjects/spoken-u4.js"></script>
+  <script defer src="./src/data/subjects/arabic.js"></script>
+  <script defer src="./src/data/subjects/arabic-ch1.js"></script>
+  <script defer src="./src/data/index.js"></script>
+  <script defer src="./src/update-notice.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./src/chapter-tabs.js"></script>
+  <script defer src="./src/sidebar-collapse.js"></script>
+</body>
+</html>

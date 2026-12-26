@@ -1,0 +1,27 @@
+{
+  "name": "የሳዓድ ሐሰን ኢብራሂም የ3ኛ ክፍል ጥናትና ፈተና",
+  "short_name": "ሳዓድ 3ኛ ክፍል",
+  "description": "ያለ ኢንተርኔት የሚሠራ የሳዓድ ሐሰን ኢብራሂም የ3ኛ ክፍል ሙሉ የጥናትና የፈተና PWA መድረክ",
+  "lang": "am",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f6f2",
+  "theme_color": "#0f6e62",
+  "icons": [
+    {
+      "src": "./icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
